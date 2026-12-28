@@ -1,0 +1,6 @@
+{
+  "name": "DEAD DROP",
+  "description": "A sleek 2-player simultaneous tactical espionage strategy game on a 7x7 blueprint grid with serverless PeerJS multiplayer and Solo AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
