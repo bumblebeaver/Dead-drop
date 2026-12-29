@@ -148,7 +148,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({
           {tab === 'AGENTS' && (
             <div className="space-y-3.5">
               <p className="text-sm text-slate-300 leading-relaxed">
-                There is <strong>no random dice rolling</strong>. When opposing agents collide on the same tile or cross head-on, roles decide the winner:
+                There is <strong>no single strongest operative</strong> and <strong>zero luck</strong>. The three roles form a circular Rock-Paper-Scissors hierarchy — each beats one enemy role, loses to one, and bounces off its own role:
               </p>
 
               <div className="p-3 rounded-md border border-slate-800 bg-slate-900/70 font-mono-tech text-xs text-center text-slate-200">
@@ -159,6 +159,10 @@ export const RulesModal: React.FC<RulesModalProps> = ({
                 <span className="text-amber-300 font-bold">ENFORCER ◆</span> beats{' '}
                 <span className="text-cyan-300 font-bold">GHOST ▲</span>
               </div>
+
+              <p className="text-xs text-slate-400 leading-relaxed">
+                <strong className="text-slate-200">Favourable matchup:</strong> Use your agent to hunt the role it beats (e.g. send Ghost after enemy Tech) while steering clear of the role that beats it (keep Ghost away from enemy Enforcer).
+              </p>
 
               <div className="space-y-2.5">
                 <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 flex items-start gap-3">
@@ -220,6 +224,21 @@ export const RulesModal: React.FC<RulesModalProps> = ({
                   <li>Being caught inside an enemy Tech&apos;s <strong>3×3 Radar Scan</strong>.</li>
                   <li>Picking up a Briefcase — every carrier emits a pulsing <strong>Briefcase Beacon</strong> visible to both teams.</li>
                 </ul>
+              </div>
+
+              <div className="p-3.5 rounded-md border border-cyan-500/30 bg-cyan-500/8 space-y-1.5">
+                <div className="font-mono-tech text-xs font-bold text-cyan-200">
+                  CARRYING A BRIEFCASE: HOW TO TELL &amp; WHAT CHANGES
+                </div>
+                <p className="text-xs text-slate-200">
+                  <strong>How you know:</strong> A small white briefcase locks onto the top-right of the operative&apos;s token, pulsing <strong>Beacon rings</strong> surround them on the board, a briefcase icon appears beside their name in the bottom bar, and the Tactical Intel Log announces it.
+                </p>
+                <p className="text-xs text-slate-300">
+                  <strong>What changes:</strong> Visibility — the Briefcase Beacon makes the carrier <strong>always visible to both teams</strong> (disabling Ghost&apos;s stealth!). Each agent can carry at most 1 briefcase.
+                </p>
+                <p className="text-xs text-slate-300">
+                  <strong>What stays the same:</strong> Movement speed (Ghost still moves 2 tiles), combat matchups, Radar Scan, and Tripwire all work normally.
+                </p>
               </div>
 
               <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">

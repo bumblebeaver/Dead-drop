@@ -108,11 +108,20 @@ export const TutorialCoachPanel: React.FC<TutorialCoachPanelProps> = ({
         {step === 1 && (
           <div className="space-y-3.5">
             <h2 className="font-display text-3xl font-bold tracking-wide text-slate-50 leading-tight">
-              2. Meet Your 3 Agents
+              2. Role Hierarchy &amp; Matchups
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Combat has <strong>zero luck</strong> — it works like Rock-Paper-Scissors whenever two enemy agents collide:
+              There is <strong>no single strongest operative</strong> and <strong>zero luck</strong>. Instead, the 3 roles form a circular Rock-Paper-Scissors triangle:
             </p>
+
+            <div className="p-2.5 rounded-md border border-cyan-500/30 bg-cyan-500/8 font-mono-tech text-[11px] text-center text-slate-100 leading-relaxed">
+              <span className="text-cyan-300 font-bold">GHOST ▲</span> beats{' '}
+              <span className="text-cyan-300 font-bold">TECH ⬡</span> ·{' '}
+              <span className="text-cyan-300 font-bold">TECH ⬡</span> beats{' '}
+              <span className="text-amber-300 font-bold">ENFORCER ◆</span> ·{' '}
+              <span className="text-amber-300 font-bold">ENFORCER ◆</span> beats{' '}
+              <span className="text-cyan-300 font-bold">GHOST ▲</span>
+            </div>
 
             <div className="space-y-2.5">
               <div className="p-3 rounded-md border border-slate-800 bg-slate-900/60 flex items-start gap-3">
@@ -122,7 +131,8 @@ export const TutorialCoachPanel: React.FC<TutorialCoachPanelProps> = ({
                     GHOST (Triangle) · Moves 2 Tiles
                   </div>
                   <p className="text-slate-300 mt-0.5">
-                    <strong>Beats TECH.</strong> Invisible to the enemy unless within 2 tiles, scanned, or carrying a briefcase!
+                    <strong className="text-emerald-300">Beats TECH</strong> ·{' '}
+                    <strong className="text-rose-300">Loses to ENFORCER.</strong> Invisible unless within 2 tiles, scanned, or carrying a briefcase.
                   </p>
                 </div>
               </div>
@@ -134,7 +144,8 @@ export const TutorialCoachPanel: React.FC<TutorialCoachPanelProps> = ({
                     TECH (Hexagon) · Moves 1 Tile
                   </div>
                   <p className="text-slate-300 mt-0.5">
-                    <strong>Beats ENFORCER.</strong> Can remotely <strong>HACK</strong> a briefcase 1 tile away and run a 3×3 <strong>RADAR SCAN</strong>.
+                    <strong className="text-emerald-300">Beats ENFORCER</strong> ·{' '}
+                    <strong className="text-rose-300">Loses to GHOST.</strong> Can remotely <strong>HACK</strong> briefcases 1 tile away and run a 3×3 <strong>RADAR SCAN</strong>.
                   </p>
                 </div>
               </div>
@@ -146,14 +157,15 @@ export const TutorialCoachPanel: React.FC<TutorialCoachPanelProps> = ({
                     ENFORCER (Diamond) · Moves 1 Tile
                   </div>
                   <p className="text-slate-300 mt-0.5">
-                    <strong>Beats GHOST.</strong> Can plant <strong>1 invisible Tripwire</strong> per match that eliminates any enemy who steps on it.
+                    <strong className="text-emerald-300">Beats GHOST</strong> ·{' '}
+                    <strong className="text-rose-300">Loses to TECH.</strong> Plants <strong>1 invisible Tripwire</strong> per match that eliminates any enemy who steps on it.
                   </p>
                 </div>
               </div>
             </div>
 
-            <p className="text-xs text-slate-400">
-              If two identical roles collide (like Ghost vs Ghost), both simply bounce back.
+            <p className="text-xs text-slate-400 leading-relaxed">
+              <strong className="text-slate-200">Favourable matchup:</strong> Chase the enemy role you beat and steer clear of the one that beats you! Identical roles colliding simply bounce back.
             </p>
           </div>
         )}
@@ -282,26 +294,37 @@ export const TutorialCoachPanel: React.FC<TutorialCoachPanelProps> = ({
         {step === 5 && (
           <div className="space-y-3.5">
             <h2 className="font-display text-3xl font-bold tracking-wide text-emerald-300 leading-tight">
-              Training Complete!
+              6. Carrying Briefcases &amp; Ready!
             </h2>
-            <p className="text-sm text-slate-200 leading-relaxed">
-              You just executed your first simultaneous round! Keep these 3 quick rules in mind during a real match:
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Nice work executing your first round! Before you play, here is how <strong>carrying a briefcase</strong> works:
             </p>
 
-            <ul className="space-y-2.5 text-xs text-slate-300 leading-relaxed list-disc pl-4">
+            <div className="p-3 rounded-md border border-cyan-500/30 bg-cyan-500/8 space-y-1.5 text-xs text-slate-200 leading-relaxed">
+              <div className="font-mono-tech font-bold text-cyan-200">
+                HOW TO SPOT A BRIEFCASE CARRIER
+              </div>
+              <ul className="list-disc pl-4 space-y-1 text-slate-300">
+                <li>A small <strong>white briefcase badge</strong> locks onto the top-right corner of the operative&apos;s token.</li>
+                <li>Pulsing <strong>Briefcase Beacon rings</strong> radiate continuously around them on the grid.</li>
+                <li>A <strong>briefcase icon</strong> appears next to their name in the bottom squad bar (plus a log alert).</li>
+              </ul>
+            </div>
+
+            <ul className="space-y-2 text-xs text-slate-300 leading-relaxed list-disc pl-4">
               <li>
-                <strong className="text-slate-100">Briefcase Beacon:</strong> Carrying a briefcase makes ANY agent (even Ghost!) emit a pulsing signal visible to both sides.
+                <strong className="text-amber-200">Visibility Change:</strong> The Briefcase Beacon makes the carrier <strong>100% visible to both sides</strong> — even <strong>Ghost</strong> loses stealth while carrying a briefcase!
               </li>
               <li>
-                <strong className="text-slate-100">Striped Cover Walls:</strong> Block both movement and enemy line-of-sight — ideal for sneaking Ghost around flanks.
+                <strong className="text-slate-100">What Stays the Same:</strong> Movement speed (Ghost still moves 2 tiles), combat hierarchy, and special abilities do <strong>not</strong> change. Each agent can carry at most <strong>1 briefcase</strong>.
               </li>
               <li>
-                <strong className="text-slate-100">2-Round Respawns:</strong> If an agent is eliminated, they drop any briefcase right there and redeploy at your corner after 2 full rounds.
+                <strong className="text-slate-100">Drops &amp; 2-Round Respawns:</strong> Eliminated carriers drop their briefcase on that tile and redeploy at your corner after 2 full rounds.
               </li>
             </ul>
 
             <p className="text-xs text-slate-400">
-              You can tap the <strong>HELP</strong> button in the top bar anytime during a game if you need a refresher.
+              In <strong>Solo vs AI</strong>, tap the amber <strong>HINT</strong> button anytime for live tactical advice!
             </p>
           </div>
         )}
