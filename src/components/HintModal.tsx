@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertTriangle, Lightbulb, Sparkles, X } from 'lucide-react';
-import { AgentRole } from '../game/types';
+import { AgentRole, roleName, roleShortName } from '../game/types';
 import { TacticalHintReport } from '../game/hints';
 import { RoleGlyph } from './VectorIcons';
 
@@ -87,7 +87,7 @@ export const HintModal: React.FC<HintModalProps> = ({
                     />
                     <div className="min-w-0">
                       <div className="font-mono-tech text-xs font-bold text-cyan-200">
-                        {hint.role} · {hint.headline}
+                        {roleName(hint.role)} · {hint.headline}
                       </div>
                     </div>
                   </div>
@@ -98,7 +98,7 @@ export const HintModal: React.FC<HintModalProps> = ({
                       onClick={() => onApplyAgentHint(hint.role)}
                       className="min-h-[48px] px-3 rounded-md border border-cyan-400/45 bg-cyan-500/12 hover:bg-cyan-500/25 text-cyan-200 font-mono-tech text-[11px] font-bold whitespace-nowrap transition-colors shrink-0"
                     >
-                      PLOT {hint.role === 'ENFORCER' ? 'ENF' : hint.role}
+                      PLOT {roleShortName(hint.role)}
                     </button>
                   )}
                 </div>

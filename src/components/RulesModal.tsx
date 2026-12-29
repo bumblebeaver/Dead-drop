@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { GraduationCap, HelpCircle, X } from 'lucide-react';
-import { BriefcaseGlyph, RoleGlyph } from './VectorIcons';
+import {
+  BoobyTrapGlyph,
+  BriefcaseGlyph,
+  RoleGlyph,
+  SniffGlyph,
+} from './VectorIcons';
 
 export interface RulesModalProps {
   open: boolean;
@@ -21,7 +26,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({
 
   const tabs: Array<{ id: HelpTab; label: string }> = [
     { id: 'QUICKSTART', label: 'How to Play' },
-    { id: 'AGENTS', label: 'The 3 Agents' },
+    { id: 'AGENTS', label: 'The 3 Operatives' },
     { id: 'STEALTH', label: 'Stealth & Map' },
     { id: 'FAQ', label: 'Common Q&A' },
   ];
@@ -112,10 +117,10 @@ export const RulesModal: React.FC<RulesModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
                     <div className="font-mono-tech text-xs font-bold text-cyan-300">
-                      01. Pick an Agent
+                      01. Pick an Operative
                     </div>
                     <p className="text-xs text-slate-300 leading-relaxed">
-                      Tap one of your 3 agents on the board or in the bottom bar (Ghost, Tech, or Enforcer).
+                      Tap one of your 3 operatives on the board or in the bottom bar (Spook, Hacker, or Dog Handler).
                     </p>
                   </div>
 
@@ -124,7 +129,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({
                       02. Queue 3 Actions
                     </div>
                     <p className="text-xs text-slate-300 leading-relaxed">
-                      Tap glowing squares to plot Steps 1, 2, and 3 — or tap WAIT, SCAN, HACK, or TRAP.
+                      Tap glowing squares to plot Steps 1, 2, and 3 — or tap WAIT, HACK, SNIFF, or BOOBY-TRAP.
                     </p>
                   </div>
 
@@ -140,7 +145,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({
               </div>
 
               <p className="text-xs text-slate-400 leading-relaxed">
-                Matches last up to <strong>12 rounds</strong>. If nobody extracts 2 briefcases by Round 12, most extractions wins — then most eliminations, then sudden-death extraction.
+                The <strong>Scoreboard Strip</strong> right above the grid always tracks both agencies&apos; extracted briefcases (<strong>0/2</strong>), eliminations, round number, and turn timer. Matches last up to <strong>12 rounds</strong> — if nobody reaches 2 briefcases by Round 12, most extractions wins, then most eliminations, then sudden-death extraction.
               </p>
             </div>
           )}
@@ -148,20 +153,20 @@ export const RulesModal: React.FC<RulesModalProps> = ({
           {tab === 'AGENTS' && (
             <div className="space-y-3.5">
               <p className="text-sm text-slate-300 leading-relaxed">
-                There is <strong>no single strongest operative</strong> and <strong>zero luck</strong>. The three roles form a circular Rock-Paper-Scissors hierarchy — each beats one enemy role, loses to one, and bounces off its own role:
+                Each operative represents a real-world espionage specialist. There is <strong>no single strongest operative</strong> and <strong>zero luck</strong> — their strengths form a circular Rock-Paper-Scissors hierarchy:
               </p>
 
               <div className="p-3 rounded-md border border-slate-800 bg-slate-900/70 font-mono-tech text-xs text-center text-slate-200">
-                <span className="text-cyan-300 font-bold">GHOST ▲</span> beats{' '}
-                <span className="text-cyan-300 font-bold">TECH ⬡</span> ·{' '}
-                <span className="text-cyan-300 font-bold">TECH ⬡</span> beats{' '}
-                <span className="text-amber-300 font-bold">ENFORCER ◆</span> ·{' '}
-                <span className="text-amber-300 font-bold">ENFORCER ◆</span> beats{' '}
-                <span className="text-cyan-300 font-bold">GHOST ▲</span>
+                <span className="text-cyan-300 font-bold">SPOOK</span> beats{' '}
+                <span className="text-cyan-300 font-bold">HACKER</span> ·{' '}
+                <span className="text-cyan-300 font-bold">HACKER</span> beats{' '}
+                <span className="text-amber-300 font-bold">DOG HANDLER</span> ·{' '}
+                <span className="text-amber-300 font-bold">DOG HANDLER</span> beats{' '}
+                <span className="text-cyan-300 font-bold">SPOOK</span>
               </div>
 
               <p className="text-xs text-slate-400 leading-relaxed">
-                <strong className="text-slate-200">Favourable matchup:</strong> Use your agent to hunt the role it beats (e.g. send Ghost after enemy Tech) while steering clear of the role that beats it (keep Ghost away from enemy Enforcer).
+                <strong className="text-slate-200">Favourable matchup:</strong> Send each operative after the enemy role they beat while steering clear of the role that beats them. All movement is <strong>up, down, left, or right only</strong> (never diagonal — though Spook&apos;s 2-tile L-shape can reach diagonal corners around open tiles).
               </p>
 
               <div className="space-y-2.5">
@@ -169,10 +174,10 @@ export const RulesModal: React.FC<RulesModalProps> = ({
                   <RoleGlyph role="GHOST" team="CYAN" size={30} className="shrink-0 mt-0.5" />
                   <div className="space-y-1 text-xs">
                     <div className="font-mono-tech font-bold text-cyan-200">
-                      GHOST (Triangle) — Speed &amp; Stealth
+                      SPOOK (Fedora Spy) — Deep-Cover Infiltrator
                     </div>
                     <p className="text-slate-300 leading-relaxed">
-                      Moves up to <strong>2 tiles per step</strong> (straight or L-shape). Eliminates <strong>TECH</strong>. Invisible to your opponent unless spotted within 2 tiles, Radar Scanned, or carrying a briefcase.
+                      <strong>Real-world persona:</strong> An undercover MI6/CIA field spy travelling light behind enemy lines. Moves up to <strong>2 tiles per step</strong> (straight or L-shape), stays invisible unless within 2 tiles, caught by a Sniff sweep, or carrying a briefcase, and ambushes <strong>HACKER</strong> — but is tracked down and caught by <strong>DOG HANDLER</strong>.
                     </p>
                   </div>
                 </div>
@@ -181,10 +186,10 @@ export const RulesModal: React.FC<RulesModalProps> = ({
                   <RoleGlyph role="TECH" team="CYAN" size={30} className="shrink-0 mt-0.5" />
                   <div className="space-y-1 text-xs">
                     <div className="font-mono-tech font-bold text-cyan-200">
-                      TECH (Hexagon) — Recon &amp; Remote Hack
+                      HACKER (Cyber Terminal) — Signals &amp; Cyber Officer
                     </div>
                     <p className="text-slate-300 leading-relaxed">
-                      Moves <strong>1 tile per step</strong>. EMP-eliminates <strong>ENFORCER</strong>. Can remotely <strong>HACK</strong> an unclaimed briefcase 1 tile away without stepping on it, and run a <strong>3×3 RADAR SCAN</strong> (1 per round) anywhere on the board.
+                      <strong>Real-world persona:</strong> A GCHQ / Q-Branch field cyber and electronics specialist. Moves <strong>1 tile per step</strong>, uses ultrasonic jamming tech to beat <strong>DOG HANDLER</strong> on contact, and can remotely <strong>HACK</strong> an unclaimed briefcase 1 orthogonal square away — but is vulnerable if <strong>SPOOK</strong> sneaks close.
                     </p>
                   </div>
                 </div>
@@ -193,10 +198,34 @@ export const RulesModal: React.FC<RulesModalProps> = ({
                   <RoleGlyph role="ENFORCER" team="AMBER" size={30} className="shrink-0 mt-0.5" />
                   <div className="space-y-1 text-xs">
                     <div className="font-mono-tech font-bold text-amber-200">
-                      ENFORCER (Diamond) — Armor &amp; Tripwire
+                      DOG HANDLER (K-9) — Counter-Intelligence Tracker
                     </div>
                     <p className="text-slate-300 leading-relaxed">
-                      Moves <strong>1 tile per step</strong>. Eliminates <strong>GHOST</strong> on contact. Can place <strong>1 invisible Tripwire</strong> per match on its current tile — any enemy who enters or passes through it is eliminated instantly!
+                      <strong>Real-world persona:</strong> A field security handler working with a trained sniffer and guard dog. Moves <strong>1 tile per step</strong>, catches sneaking <strong>SPOOK</strong> on contact, sweeps any 3×3 area with <strong>SNIFF</strong> (1 per round), and arms <strong>1 invisible Booby-Trap</strong> per match — but loses to <strong>HACKER</strong>&apos;s ultrasonic countermeasure.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-md border border-cyan-500/30 bg-cyan-500/8 flex items-start gap-3">
+                  <SniffGlyph size={22} className="text-cyan-300 shrink-0 mt-0.5" />
+                  <div className="space-y-1 text-xs">
+                    <div className="font-mono-tech font-bold text-cyan-200">
+                      DOG HANDLER&apos;S 3×3 SNIFF (1 PER ROUND)
+                    </div>
+                    <p className="text-slate-300 leading-relaxed">
+                      Tap <strong>SNIFF</strong>, then tap any square on the 7×7 grid. Your dog sweeps the 3×3 zone centred on that square — exposing any hidden enemy <strong>Spook</strong> inside and alerting you to every hostile scent detected!
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-md border border-rose-500/35 bg-rose-500/8 flex items-start gap-3">
+                  <BoobyTrapGlyph size={24} className="text-rose-300 shrink-0 mt-0.5" />
+                  <div className="space-y-1 text-xs">
+                    <div className="font-mono-tech font-bold text-rose-300">
+                      DOG HANDLER&apos;S BOOBY-TRAP (MAN-TRAP · 1 PER MATCH)
+                    </div>
+                    <p className="text-slate-300 leading-relaxed">
+                      Tap <strong>BOOBY-TRAP 1/1</strong> to arm a concealed steel-jaw man-trap on Dog Handler&apos;s current square. It is <strong>invisible to your opponent</strong>, <strong>100% safe for your own team</strong>, and instantly eliminates the first enemy who enters or sprints across that square — regardless of role (even a hidden Spook or an enemy Hacker!) — forcing them to drop any briefcase on the spot.
                     </p>
                   </div>
                 </div>
@@ -211,17 +240,17 @@ export const RulesModal: React.FC<RulesModalProps> = ({
                   WHO CAN SEE WHOM?
                 </div>
                 <p className="text-xs text-slate-300">
-                  <strong>TECH</strong> and <strong>ENFORCER</strong> are always visible to both players so matches stay fast and readable. Only <strong>GHOST</strong> uses stealth!
+                  <strong>HACKER</strong> and <strong>DOG HANDLER</strong> are always visible to both players so matches stay fast and readable. Only <strong>SPOOK</strong> uses stealth!
                 </p>
               </div>
 
               <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
                 <div className="font-mono-tech text-xs font-bold text-cyan-200">
-                  HOW GHOST GETS SPOTTED
+                  HOW SPOOK GETS SPOTTED
                 </div>
                 <ul className="text-xs text-slate-300 list-disc pl-4 space-y-1">
-                  <li>Coming within <strong>2 tiles</strong> of any enemy agent (unless a striped cover wall blocks line of sight).</li>
-                  <li>Being caught inside an enemy Tech&apos;s <strong>3×3 Radar Scan</strong>.</li>
+                  <li>Coming within <strong>2 tiles</strong> of any enemy operative (unless a striped cover wall blocks line of sight).</li>
+                  <li>Being caught inside an enemy Dog Handler&apos;s <strong>3×3 Sniff</strong> scent sweep.</li>
                   <li>Picking up a Briefcase — every carrier emits a pulsing <strong>Briefcase Beacon</strong> visible to both teams.</li>
                 </ul>
               </div>
@@ -231,13 +260,13 @@ export const RulesModal: React.FC<RulesModalProps> = ({
                   CARRYING A BRIEFCASE: HOW TO TELL &amp; WHAT CHANGES
                 </div>
                 <p className="text-xs text-slate-200">
-                  <strong>How you know:</strong> A small white briefcase locks onto the top-right of the operative&apos;s token, pulsing <strong>Beacon rings</strong> surround them on the board, a briefcase icon appears beside their name in the bottom bar, and the Tactical Intel Log announces it.
+                  <strong>How you know:</strong> A small white briefcase locks onto the top-right of the operative&apos;s icon, pulsing <strong>Beacon rings</strong> surround them on the board, a briefcase icon appears beside their name in the bottom bar, and the Tactical Intel Log announces it.
                 </p>
                 <p className="text-xs text-slate-300">
-                  <strong>What changes:</strong> Visibility — the Briefcase Beacon makes the carrier <strong>always visible to both teams</strong> (disabling Ghost&apos;s stealth!). Each agent can carry at most 1 briefcase.
+                  <strong>What changes:</strong> Visibility — the Briefcase Beacon makes the carrier <strong>always visible to both teams</strong> (disabling Spook&apos;s stealth!). Each operative can carry at most 1 briefcase.
                 </p>
                 <p className="text-xs text-slate-300">
-                  <strong>What stays the same:</strong> Movement speed (Ghost still moves 2 tiles), combat matchups, Radar Scan, and Tripwire all work normally.
+                  <strong>What stays the same:</strong> Movement speed (Spook still moves 2 tiles), combat matchups, Sniff, and Booby-Trap all work normally.
                 </p>
               </div>
 
@@ -246,7 +275,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({
                   DROPS &amp; RESPAWNS
                 </div>
                 <p className="text-xs text-slate-300">
-                  If an agent carrying a briefcase is eliminated, the briefcase drops right on that tile for anyone to grab. Eliminated agents automatically respawn at their corner Extraction Zone after <strong>2 full rounds</strong>.
+                  If an operative carrying a briefcase is eliminated, the briefcase drops right on that tile for anyone to grab. Eliminated operatives disappear from the board and show <strong className="text-rose-300 font-mono-tech">KO · 2 RDS</strong> (then <strong className="text-rose-300 font-mono-tech">KO · 1 RD</strong>) beside their icon on the bottom bar until they automatically respawn at your corner Extraction Zone after <strong>2 full rounds</strong>.
                 </p>
               </div>
             </div>
@@ -256,46 +285,64 @@ export const RulesModal: React.FC<RulesModalProps> = ({
             <div className="space-y-3 text-xs leading-relaxed">
               <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
                 <div className="font-mono-tech font-bold text-slate-100">
+                  Q: Can I take a briefcase off an opponent&apos;s operative who grabbed it first?
+                </div>
+                <p className="text-slate-300">
+                  <strong>While they are carrying it on the board — Yes!</strong> You cannot remote-hack a briefcase out of an enemy&apos;s hands, but if you <strong>eliminate the carrier</strong> using the counter-role (Spook beats Hacker, Hacker beats Dog Handler, Dog Handler beats Spook) or catch them in a <strong>Booby-Trap</strong>, they immediately drop the briefcase on that square. If your winning operative lands on that same square (and isn&apos;t already carrying one), they scoop it up right away! However, <strong>once an enemy delivers a briefcase to their corner Extraction Zone (G1 / A7), it is permanently banked</strong> and cannot be stolen back.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
+                <div className="font-mono-tech font-bold text-slate-100">
+                  Q: Why did my Spook (or another operative) disappear and show KO · 2 RDS on the bottom bar?
+                </div>
+                <p className="text-slate-300">
+                  That means your operative was <strong>eliminated (knocked out)</strong> — either by colliding with the enemy role that beats them (for example, an enemy <strong>Dog Handler</strong> catches <strong>Spook</strong>) or by stepping onto an invisible enemy <strong>Booby-Trap</strong>. They are not lost forever: <strong className="text-rose-300 font-mono-tech">KO · 2 RDS</strong> counts down the <strong>2 full rounds</strong> until they automatically redeploy at your corner Extraction Zone. Open the <strong>COMMS</strong> sidebar to see the exact event in the Tactical Intel Log.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
+                <div className="font-mono-tech font-bold text-slate-100">
+                  Q: Why can&apos;t my Hacker or Dog Handler move diagonally?
+                </div>
+                <p className="text-slate-300">
+                  All movement on the grid is strictly <strong>horizontal or vertical</strong> (up, down, left, or right). Because Hacker and Dog Handler move 1 square per step, they can only step to the 4 orthogonal neighbours. Spook moves up to 2 orthogonal squares per step, so Spook can make an <strong>L-shape</strong> move (1 across + 1 up/down) to land on a diagonal corner when an intermediate tile is open.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
+                <div className="font-mono-tech font-bold text-slate-100">
+                  Q: What happens when my operative and an enemy land on the same square on the same turn?
+                </div>
+                <p className="text-slate-300">
+                  The two roles fight deterministically: the winning role in <strong>Spook &gt; Hacker &gt; Dog Handler &gt; Spook</strong> eliminates the loser and keeps the square (the same happens if you cross head-on mid-step). If both are the <strong>same role</strong>, neither wins — both bounce back to their previous square! If two of your <strong>own</strong> operatives try to enter the same square, one keeps it and the other safely bounces back.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
+                <div className="font-mono-tech font-bold text-slate-100">
+                  Q: How do I use Hacker&apos;s Remote Hack?
+                </div>
+                <p className="text-slate-300">
+                  Move your Hacker to a square right next to (1 orthogonal tile away from) an unclaimed white Briefcase. The briefcase will highlight green with <strong>HACK</strong> — tap it or press the green <strong>HACK</strong> button!
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
+                <div className="font-mono-tech font-bold text-slate-100">
+                  Q: How does Dog Handler&apos;s Booby-Trap work — can my own team step on it?
+                </div>
+                <p className="text-slate-300">
+                  No! Friendly operatives walk safely over your own Booby-Trap (shown as a rose-red steel-jaw man-trap on your grid). It is completely invisible to your opponent, lasts until triggered, and eliminates the first enemy operative — of any role — who steps onto or sprints through that square.
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
+                <div className="font-mono-tech font-bold text-slate-100">
                   Q: What happens if I don&apos;t queue all 3 steps before time runs out?
                 </div>
                 <p className="text-slate-300">
-                  No problem! Any unqueued step automatically defaults to <strong>WAIT</strong>, so your agent safely holds its spot.
-                </p>
-              </div>
-
-              <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
-                <div className="font-mono-tech font-bold text-slate-100">
-                  Q: Why did two colliding agents bounce back?
-                </div>
-                <p className="text-slate-300">
-                  When identical roles collide (Ghost vs Ghost, Tech vs Tech, or Enforcer vs Enforcer), neither wins — both bounce back to their previous tile.
-                </p>
-              </div>
-
-              <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
-                <div className="font-mono-tech font-bold text-slate-100">
-                  Q: How do I use Tech&apos;s Remote Hack?
-                </div>
-                <p className="text-slate-300">
-                  Move your Tech to a square right next to (1 tile away from) an unclaimed white Briefcase. The briefcase will highlight green with <strong>HACK</strong> — tap it or press the green <strong>HACK</strong> button!
-                </p>
-              </div>
-
-              <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
-                <div className="font-mono-tech font-bold text-slate-100">
-                  Q: Can my own team trigger my Enforcer&apos;s Tripwire?
-                </div>
-                <p className="text-slate-300">
-                  No! Friendly agents walk safely over your own Tripwire. Only enemy agents trigger it (and they cannot see it until it snaps!).
-                </p>
-              </div>
-
-              <div className="p-3.5 rounded-md border border-slate-800 bg-slate-900/50 space-y-1">
-                <div className="font-mono-tech font-bold text-slate-100">
-                  Q: What are the letters and numbers around the grid (A1–G7)?
-                </div>
-                <p className="text-slate-300">
-                  Sector coordinates! Tactical alerts (like &ldquo;HOSTILE SIGNAL DETECTED IN SECTOR D4&rdquo;) and Encrypted Comms chat use them so you can pinpoint exact squares quickly.
+                  No problem! Any unqueued step automatically defaults to <strong>WAIT</strong>, so your operative safely holds its spot.
                 </p>
               </div>
             </div>

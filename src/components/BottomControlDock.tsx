@@ -3,9 +3,7 @@ import {
   Check,
   Crosshair,
   Pause,
-  Radar,
   RotateCcw,
-  ShieldAlert,
   Trash2,
   Wifi,
 } from 'lucide-react';
@@ -17,9 +15,15 @@ import {
   Team,
   TeamOrders,
   manhattan,
+  roleShortName,
 } from '../game/types';
 import { getPlannedPosition } from '../game/engine';
-import { BriefcaseGlyph, RoleGlyph } from './VectorIcons';
+import {
+  BoobyTrapGlyph,
+  BriefcaseGlyph,
+  RoleGlyph,
+  SniffGlyph,
+} from './VectorIcons';
 
 export interface BottomControlDockProps {
   viewerTeam: Team;
@@ -74,13 +78,13 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
   const selSteps = stepCounts[selectedRole];
   const canQueueMore = canPlan && selAlive && selSteps < 3;
 
-  // Check if Tech has already queued SCAN this round
-  const techScanUsed = orders.TECH.slice(0, stepCounts.TECH).some(
+  // Check if Dog Handler has already queued 3x3 SNIFF this round
+  const handlerSniffUsed = orders.ENFORCER.slice(0, stepCounts.ENFORCER).some(
     (o) => o.type === 'SCAN'
   );
 
-  // Check if Tech is adjacent to an uncarried briefcase at its planned position
-  const techCanHack = (() => {
+  // Check if Hacker is adjacent to an uncarried briefcase at its planned position
+  const hackerCanHack = (() => {
     if (!canQueueMore || selectedRole !== 'TECH' || !selectedAgent) return false;
     const alreadyHacked = orders.TECH.slice(0, selSteps).some((o) => o.type === 'HACK');
     if (selectedAgent.carryingBriefcaseId || alreadyHacked) return false;
@@ -90,8 +94,8 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
     );
   })();
 
-  // Check if Enforcer can place its 1-per-match Tripwire
-  const enforcerCanTrap = (() => {
+  // Check if Dog Handler can arm its 1-per-match Booby-Trap
+  const handlerCanTrap = (() => {
     if (!canQueueMore || selectedRole !== 'ENFORCER' || !selectedAgent) return false;
     if (selectedAgent.trapUsed) return false;
     const alreadyQueued = orders.ENFORCER.slice(0, selSteps).some(
@@ -134,9 +138,14 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
               <RoleGlyph role={role} team={viewerTeam} size={24} className="shrink-0" />
               <div className="flex flex-col leading-tight">
                 <span className="font-mono-tech text-xs font-bold tracking-wider flex items-center gap-1">
-                  {role === 'ENFORCER' ? 'ENF' : role}
+                  {roleShortName(role)}
                   {ag?.carryingBriefcaseId && (
-                    <BriefcaseGlyph size={12} className="text-slate-100" />
+                    <span
+                      title="Carrying an Encrypted Briefcase"
+                      className="inline-flex items-center text-cyan-200"
+                    >
+                      <BriefcaseGlyph size={14} className="text-slate-50" />
+                    </span>
                   )}
                 </span>
                 {alive ? (
@@ -155,8 +164,11 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                     ))}
                   </div>
                 ) : (
-                  <span className="font-mono-tech text-[10px] text-rose-400 mt-0.5">
-                    OUT · {ag?.respawnIn ?? 2}R
+                  <span
+                    className="font-mono-tech text-[10px] font-semibold text-rose-400 mt-0.5"
+                    title={`Eliminated — respawns at your corner Extraction Zone in ${ag?.respawnIn ?? 2} round(s)`}
+                  >
+                    KO · {ag?.respawnIn ?? 2} {(ag?.respawnIn ?? 2) === 1 ? 'RD' : 'RDS'}
                   </span>
                 )}
               </div>
@@ -179,46 +191,51 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
         </button>
 
         {selectedRole === 'TECH' && (
+          <button
+            type="button"
+            onClick={onQueueHack}
+            disabled={!hackerCanHack}
+            className="min-h-[48px] min-w-[82px] px-3 rounded-md border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-30 disabled:border-slate-800 disabled:bg-slate-900/60 disabled:pointer-events-none text-emerald-300 font-mono-tech text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+            title="Remotely hack an unclaimed briefcase 1 square away"
+          >
+            <Wifi className="w-3.5 h-3.5" />
+            <span>HACK</span>
+          </button>
+        )}
+
+        {selectedRole === 'ENFORCER' && (
           <>
             <button
               type="button"
               onClick={onToggleScanMode}
-              disabled={!canQueueMore || techScanUsed}
-              className={`min-h-[48px] min-w-[78px] px-3 rounded-md border font-mono-tech text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-35 disabled:pointer-events-none ${
+              disabled={!canQueueMore || handlerSniffUsed}
+              className={`min-h-[48px] min-w-[84px] px-3 rounded-md border font-mono-tech text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors disabled:opacity-35 disabled:pointer-events-none ${
                 targetingMode === 'SCAN'
                   ? activeBorder
                   : 'border-slate-700/80 bg-slate-900/80 hover:bg-slate-800 text-slate-200'
               }`}
-              title="3x3 Radar Scan (1 per round)"
+              title="3×3 Sniff scent sweep anywhere on the grid (1 per round)"
             >
-              <Radar className="w-3.5 h-3.5" />
-              <span>{targetingMode === 'SCAN' ? 'CANCEL' : 'SCAN'}</span>
+              <SniffGlyph size={16} className="shrink-0" />
+              <span>{targetingMode === 'SCAN' ? 'CANCEL' : 'SNIFF'}</span>
             </button>
 
             <button
               type="button"
-              onClick={onQueueHack}
-              disabled={!techCanHack}
-              className="min-h-[48px] min-w-[78px] px-3 rounded-md border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-30 disabled:border-slate-800 disabled:bg-slate-900/60 disabled:pointer-events-none text-emerald-300 font-mono-tech text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-              title="Remotely hack adjacent briefcase (1 tile away)"
+              onClick={onQueueTrap}
+              disabled={!handlerCanTrap}
+              className="min-h-[48px] min-w-[96px] px-3 rounded-md border border-rose-500/50 bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-30 disabled:border-slate-800 disabled:bg-slate-900/60 disabled:pointer-events-none text-rose-300 font-mono-tech text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              title="Arm 1 invisible Booby-Trap (man-trap) on Dog Handler's square (1 per match)"
             >
-              <Wifi className="w-3.5 h-3.5" />
-              <span>HACK</span>
+              <BoobyTrapGlyph size={17} className="shrink-0" />
+              <span className="hidden sm:inline">
+                {selectedAgent?.trapUsed ? 'BOOBY-TRAP 0/1' : 'BOOBY-TRAP 1/1'}
+              </span>
+              <span className="sm:hidden">
+                {selectedAgent?.trapUsed ? 'TRAP 0/1' : 'TRAP 1/1'}
+              </span>
             </button>
           </>
-        )}
-
-        {selectedRole === 'ENFORCER' && (
-          <button
-            type="button"
-            onClick={onQueueTrap}
-            disabled={!enforcerCanTrap}
-            className="min-h-[48px] min-w-[82px] px-3 rounded-md border border-rose-500/50 bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-30 disabled:border-slate-800 disabled:bg-slate-900/60 disabled:pointer-events-none text-rose-300 font-mono-tech text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-            title="Place 1 invisible Tripwire on Enforcer's tile (1 per match)"
-          >
-            <ShieldAlert className="w-3.5 h-3.5" />
-            <span>{selectedAgent?.trapUsed ? 'TRAP 0/1' : 'TRAP 1/1'}</span>
-          </button>
         )}
 
         {selectedRole === 'GHOST' && (

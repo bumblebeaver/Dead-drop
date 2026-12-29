@@ -25,6 +25,7 @@ import {
   manhattan,
   otherTeam,
   posToSector,
+  roleName,
   samePos,
 } from './types';
 
@@ -296,7 +297,7 @@ export function validateTeamOrders(
 
       if (
         act.type === 'SCAN' &&
-        role === 'TECH' &&
+        role === 'ENFORCER' &&
         !scanUsedThisRound &&
         act.target &&
         inBounds(act.target)
@@ -413,7 +414,7 @@ function checkPickupsAndExtractions(
       logs.push(
         makeLog(
           round,
-          `${agent.team} ${agent.role} SECURED BRIEFCASE AT ${posToSector(agent.pos)} — BEACON ACTIVE`,
+          `${agent.team} ${roleName(agent.role)} SECURED BRIEFCASE AT ${posToSector(agent.pos)} — BEACON ACTIVE`,
           agent.team === 'CYAN' ? 'cyan' : 'amber',
           'BOTH'
         )
@@ -544,7 +545,7 @@ function resolveSubTick(
           logs.push(
             makeLog(
               round,
-              `HEAD-ON STANDOFF (${a.role} VS ${b.role}) BETWEEN ${posToSector(aPrev)} & ${posToSector(bPrev)} — BOTH BOUNCED`,
+              `HEAD-ON STANDOFF (${roleName(a.role)} VS ${roleName(b.role)}) BETWEEN ${posToSector(aPrev)} & ${posToSector(bPrev)} — BOTH BOUNCED`,
               'alert',
               'BOTH'
             )
@@ -559,7 +560,7 @@ function resolveSubTick(
     const victim = agents.find((a) => a.id === victimId);
     if (victim && victim.alive) {
       const verb =
-        info.by.role === 'TECH' ? 'EMP STUNNED' : 'ELIMINATED';
+        info.by.role === 'TECH' ? 'ULTRASONIC JAMMED' : 'ELIMINATED';
       eliminateAgent(victim, info.pos, briefcases, eliminations, events, subTick);
       haltedIds.add(victim.id);
       events.push({
@@ -573,7 +574,7 @@ function resolveSubTick(
       logs.push(
         makeLog(
           round,
-          `${info.by.team} ${info.by.role} ${verb} ${victim.team} ${victim.role} AT ${posToSector(info.pos)}`,
+          `${info.by.team} ${roleName(info.by.role)} ${verb} ${victim.team} ${roleName(victim.role)} AT ${posToSector(info.pos)}`,
           'danger',
           'BOTH'
         )
@@ -629,7 +630,7 @@ function resolveSubTick(
           logs.push(
             makeLog(
               round,
-              `COLLISION TIE (${a.role} VS ${b.role}) AT ${posToSector(tilePos)} — BOTH BOUNCED BACK`,
+              `COLLISION TIE (${roleName(a.role)} VS ${roleName(b.role)}) AT ${posToSector(tilePos)} — BOTH BOUNCED BACK`,
               'alert',
               'BOTH'
             )
@@ -642,7 +643,7 @@ function resolveSubTick(
   for (const [victimId, info] of tileElims.entries()) {
     const victim = agents.find((a) => a.id === victimId);
     if (victim && victim.alive) {
-      const verb = info.by.role === 'TECH' ? 'EMP STUNNED' : 'ELIMINATED';
+      const verb = info.by.role === 'TECH' ? 'ULTRASONIC JAMMED' : 'ELIMINATED';
       eliminateAgent(victim, info.pos, briefcases, eliminations, events, subTick);
       haltedIds.add(victim.id);
       events.push({
@@ -656,7 +657,7 @@ function resolveSubTick(
       logs.push(
         makeLog(
           round,
-          `${info.by.team} ${info.by.role} ${verb} ${victim.team} ${victim.role} AT ${posToSector(info.pos)}`,
+          `${info.by.team} ${roleName(info.by.role)} ${verb} ${victim.team} ${roleName(victim.role)} AT ${posToSector(info.pos)}`,
           'danger',
           'BOTH'
         )
@@ -728,7 +729,7 @@ function resolveSubTick(
       logs.push(
         makeLog(
           round,
-          `TRIPWIRE TRIGGERED AT ${posToSector(tw.pos)} — ${a.team} ${a.role} ELIMINATED`,
+          `BOOBY-TRAP SPRUNG AT ${posToSector(tw.pos)} — ${a.team} ${roleName(a.role)} ELIMINATED`,
           'danger',
           'BOTH'
         )
@@ -806,7 +807,7 @@ export function resolveRound(
         stepLogs.push(
           makeLog(
             state.round,
-            `TRIPWIRE ARMED AT SECTOR ${posToSector(a.pos)}`,
+            `BOOBY-TRAP ARMED AT SECTOR ${posToSector(a.pos)}`,
             a.team === 'CYAN' ? 'cyan' : 'amber',
             a.team
           )
@@ -927,13 +928,13 @@ export function resolveRound(
           stepLogs.push(
             makeLog(
               state.round,
-              `${h.agent.team} TECH REMOTELY HACKED BRIEFCASE FROM ${posToSector(h.target)} — BEACON ACTIVE`,
+              `${h.agent.team} HACKER REMOTELY HACKED BRIEFCASE FROM ${posToSector(h.target)} — BEACON ACTIVE`,
               h.agent.team === 'CYAN' ? 'cyan' : 'amber',
               'BOTH'
             )
           );
         }
-        // Check if a Tech hacked a briefcase while standing on their own Extraction Zone
+        // Check if a Hacker hacked a briefcase while standing on their own Extraction Zone
         checkPickupsAndExtractions(
           agents,
           briefcases,
@@ -945,9 +946,9 @@ export function resolveRound(
         );
       }
 
-      // 2. 3x3 RADAR SCAN
+      // 2. DOG HANDLER 3x3 SNIFF SCENT SWEEP
       for (const a of agents) {
-        if (!a.alive || a.role !== 'TECH') continue;
+        if (!a.alive || a.role !== 'ENFORCER') continue;
         const act = getOrder(a);
         if (act.type === 'SCAN' && act.target) {
           const detected: Pos[] = [];
@@ -976,7 +977,7 @@ export function resolveRound(
             stepLogs.push(
               makeLog(
                 state.round,
-                `HOSTILE SIGNAL DETECTED IN SECTOR ${sectors} (${a.team} RADAR)`,
+                `HOSTILE SCENT DETECTED IN SECTOR ${sectors} (${a.team} DOG HANDLER SNIFF)`,
                 'alert',
                 'BOTH'
               )
@@ -985,7 +986,7 @@ export function resolveRound(
             stepLogs.push(
               makeLog(
                 state.round,
-                `RADAR SWEEP AT ${posToSector(act.target)} — SECTOR CLEAR`,
+                `SNIFF SWEEP AT ${posToSector(act.target)} — NO SCENT DETECTED`,
                 'info',
                 a.team
               )
@@ -1066,7 +1067,7 @@ export function resolveRound(
           allNewLogs.push(
             makeLog(
               nextRound,
-              `${a.team} ${a.role} REDEPLOYED AT SECTOR ${posToSector(spawnPos)}`,
+              `${a.team} ${roleName(a.role)} REDEPLOYED AT SECTOR ${posToSector(spawnPos)}`,
               a.team === 'CYAN' ? 'cyan' : 'amber',
               a.team
             )

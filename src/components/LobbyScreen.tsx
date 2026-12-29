@@ -312,10 +312,10 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 <RoleGlyph role="GHOST" team="CYAN" size={30} className="shrink-0 mt-0.5" />
                 <div className="min-w-0">
                   <div className="font-mono-tech text-xs font-bold text-cyan-200">
-                    GHOST · 2 TILES / STEP · BEATS TECH
+                    SPOOK · 2 TILES / STEP · BEATS HACKER
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                    Invisible unless within 2 tiles with Line of Sight, revealed by Radar Scan, or carrying a Briefcase Beacon.
+                    Deep-cover field spy invisible unless within 2 tiles with Line of Sight, caught by a Sniff sweep, or carrying a Briefcase Beacon.
                   </p>
                 </div>
               </div>
@@ -324,10 +324,10 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 <RoleGlyph role="TECH" team="CYAN" size={30} className="shrink-0 mt-0.5" />
                 <div className="min-w-0">
                   <div className="font-mono-tech text-xs font-bold text-cyan-200">
-                    TECH · 1 TILE / STEP · BEATS ENFORCER
+                    HACKER · 1 TILE / STEP · BEATS DOG HANDLER
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                    EMP stuns Enforcer in collision. Can remotely HACK briefcases 1 tile away and run a 3×3 RADAR SCAN.
+                    Cyber &amp; signals specialist who jams Dog Handler with ultrasonic tech and can remotely HACK unclaimed briefcases 1 tile away.
                   </p>
                 </div>
               </div>
@@ -336,10 +336,10 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 <RoleGlyph role="ENFORCER" team="AMBER" size={30} className="shrink-0 mt-0.5" />
                 <div className="min-w-0">
                   <div className="font-mono-tech text-xs font-bold text-amber-200">
-                    ENFORCER · 1 TILE / STEP · BEATS GHOST
+                    DOG HANDLER · 1 TILE / STEP · BEATS SPOOK
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                    Armored operative who eliminates Ghost on contact and deploys 1 invisible Tripwire per match.
+                    K-9 tracker who catches sneaking Spooks, sweeps any 3×3 zone with SNIFF (1/round), and arms 1 invisible Booby-Trap (man-trap) per match.
                   </p>
                 </div>
               </div>

@@ -86,7 +86,7 @@ export default function App() {
   const [roomCode, setRoomCode] = useState<string>('');
   const [lobbyError, setLobbyError] = useState<string | null>(null);
 
-  // Tutorial Step State (0..5)
+  // Tutorial Step State (0..6)
   const [tutorialStep, setTutorialStep] = useState<number>(0);
 
   // Authoritative / Displayed Game State
@@ -320,8 +320,8 @@ export default function App() {
         setReplayBanner(null);
 
         if (modeRef.current === 'TUTORIAL') {
-          // Advance Tutorial from Lesson 5 (Lock In) to Lesson 6 (Training Complete!)
-          setTutorialStep((prev) => (prev === 4 ? 5 : prev));
+          // Advance Tutorial from Lesson 6 (Lock In) to Lesson 7 (Training Complete!)
+          setTutorialStep((prev) => (prev === 5 ? 6 : prev));
         }
 
         if (finalState.phase === 'PLANNING') {
@@ -742,14 +742,17 @@ export default function App() {
   const handleTutorialNext = () => {
     audio.playClick();
     setTutorialStep((prev) => {
-      const next = Math.min(5, prev + 1);
+      const next = Math.min(6, prev + 1);
       if (next === 2) {
         setSelectedRole('GHOST');
         setTargetingMode('MOVE');
       } else if (next === 3) {
-        setSelectedRole('TECH');
+        setSelectedRole('ENFORCER');
         setTargetingMode('MOVE');
       } else if (next === 4) {
+        setSelectedRole('ENFORCER');
+        setTargetingMode('MOVE');
+      } else if (next === 5) {
         setTargetingMode('MOVE');
       }
       return next;
@@ -761,7 +764,8 @@ export default function App() {
     setTutorialStep((prev) => {
       const next = Math.max(0, prev - 1);
       if (next === 2) setSelectedRole('GHOST');
-      if (next === 3) setSelectedRole('TECH');
+      if (next === 3) setSelectedRole('ENFORCER');
+      if (next === 4) setSelectedRole('ENFORCER');
       setTargetingMode('MOVE');
       return next;
     });
@@ -905,8 +909,8 @@ export default function App() {
     const count = stepCounts[selectedRole];
     if (count >= 3) return;
 
-    // 1. Tech Radar Scan targeting
-    if (targetingMode === 'SCAN' && selectedRole === 'TECH') {
+    // 1. Dog Handler 3x3 Sniff targeting
+    if (targetingMode === 'SCAN' && selectedRole === 'ENFORCER') {
       queueActionForSelected({ type: 'SCAN', target: pos });
       return;
     }
@@ -1092,9 +1096,14 @@ export default function App() {
     [gameState.logs, viewerTeam]
   );
 
-  const techScanQueued = useMemo(
-    () => orders.TECH.slice(0, stepCounts.TECH).some((o) => o.type === 'SCAN'),
-    [orders.TECH, stepCounts.TECH]
+  const handlerSniffQueued = useMemo(
+    () => orders.ENFORCER.slice(0, stepCounts.ENFORCER).some((o) => o.type === 'SCAN'),
+    [orders.ENFORCER, stepCounts.ENFORCER]
+  );
+
+  const enforcerTrapQueued = useMemo(
+    () => orders.ENFORCER.slice(0, stepCounts.ENFORCER).some((o) => o.type === 'TRAP'),
+    [orders.ENFORCER, stepCounts.ENFORCER]
   );
 
   // --- Render Lobby ---
@@ -1171,31 +1180,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Compact Score/Timer readout when Comms Sidebar is collapsed */}
-          {!isTutorial && !sidebarOpen && (
-            <div className="flex items-center gap-3 font-mono-tech text-xs whitespace-nowrap shrink-0">
-              <span className="text-slate-400">
-                R{String(gameState.round).padStart(2, '0')}
-              </span>
-              <span className="text-cyan-300 font-bold">
-                C:{gameState.scores.CYAN}
-              </span>
-              <span className="text-slate-600">-</span>
-              <span className="text-amber-300 font-bold">
-                A:{gameState.scores.AMBER}
-              </span>
-              <span
-                className={`font-bold ${
-                  timeLeft <= 5 && gameState.phase === 'PLANNING'
-                    ? 'text-rose-400'
-                    : 'text-slate-200'
-                }`}
-              >
-                {gameState.phase === 'PLANNING' ? `${timeLeft}s` : '--'}
-              </span>
-            </div>
-          )}
-
           {/* Functional Utility Controls (all >= 48x48 touch targets) */}
           <div className="flex items-center gap-1.5 shrink-0">
             {mode === 'SOLO_AI' && gameState.phase !== 'GAME_OVER' && (
@@ -1271,6 +1255,101 @@ export default function App() {
           </div>
         </header>
 
+        {/* Always-Visible Briefcase Scoreboard Strip */}
+        {!isTutorial && (
+          <div
+            aria-label="Match scoreboard"
+            className="shrink-0 border-b border-slate-800/80 bg-[#080F1E]/95 px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2 text-xs font-mono-tech"
+          >
+            {/* Cyan Score */}
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <span className="font-bold text-cyan-300 truncate max-w-[90px] sm:max-w-[140px]">
+                {cyanName}
+                {viewerTeam === 'CYAN' ? ' (YOU)' : ''}
+              </span>
+              <div
+                className="flex items-center gap-1"
+                title={`Cyan extracted ${gameState.scores.CYAN} of 2 briefcases`}
+              >
+                {[0, 1].map((slot) => (
+                  <BriefcaseGlyph
+                    key={`c-slot-${slot}`}
+                    size={16}
+                    className={
+                      slot < gameState.scores.CYAN
+                        ? 'text-cyan-300'
+                        : 'text-slate-700'
+                    }
+                  />
+                ))}
+                <span className="font-bold text-cyan-200 ml-0.5">
+                  {gameState.scores.CYAN}/2
+                </span>
+              </div>
+              <span className="hidden sm:inline text-slate-500 text-[11px]">
+                · {gameState.eliminations.CYAN} ELIM
+              </span>
+            </div>
+
+            {/* Centre Round & Countdown */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <span className="text-slate-400 text-[11px] sm:text-xs">
+                {gameState.suddenDeath
+                  ? 'SUDDEN DEATH'
+                  : `RD ${String(gameState.round).padStart(2, '0')}/${gameState.maxRounds}`}
+              </span>
+              <span className="text-slate-700" aria-hidden="true">
+                ·
+              </span>
+              <span
+                className={`font-bold text-sm ${
+                  gameState.phase !== 'PLANNING'
+                    ? 'text-slate-400'
+                    : timeLeft <= 5
+                      ? 'text-rose-400'
+                      : timeLeft <= 10
+                        ? 'text-amber-300'
+                        : 'text-slate-100'
+                }`}
+              >
+                {gameState.phase === 'PLANNING'
+                  ? `${String(timeLeft).padStart(2, '0')}s`
+                  : 'EXEC'}
+              </span>
+            </div>
+
+            {/* Amber Score */}
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 justify-end">
+              <span className="hidden sm:inline text-slate-500 text-[11px]">
+                {gameState.eliminations.AMBER} ELIM ·
+              </span>
+              <div
+                className="flex items-center gap-1"
+                title={`Amber extracted ${gameState.scores.AMBER} of 2 briefcases`}
+              >
+                <span className="font-bold text-amber-200 mr-0.5">
+                  {gameState.scores.AMBER}/2
+                </span>
+                {[0, 1].map((slot) => (
+                  <BriefcaseGlyph
+                    key={`a-slot-${slot}`}
+                    size={16}
+                    className={
+                      slot < gameState.scores.AMBER
+                        ? 'text-amber-300'
+                        : 'text-slate-700'
+                    }
+                  />
+                ))}
+              </div>
+              <span className="font-bold text-amber-300 truncate max-w-[90px] sm:max-w-[140px]">
+                {amberName}
+                {viewerTeam === 'AMBER' ? ' (YOU)' : ''}
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Center 7x7 Blueprint Grid Stage */}
         <main className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
           <TacticalBoard
@@ -1319,8 +1398,9 @@ export default function App() {
       {isTutorial ? (
         <TutorialCoachPanel
           step={tutorialStep}
-          ghostMovesQueued={stepCounts.GHOST}
-          techScanQueued={techScanQueued}
+          spookMovesQueued={stepCounts.GHOST}
+          handlerSniffQueued={handlerSniffQueued}
+          handlerTrapQueued={enforcerTrapQueued}
           isResolving={gameState.phase === 'RESOLVING'}
           onNext={handleTutorialNext}
           onPrev={handleTutorialPrev}

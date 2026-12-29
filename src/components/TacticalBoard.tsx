@@ -20,6 +20,7 @@ import {
   manhattan,
   otherTeam,
   posToSector,
+  roleShortName,
   samePos,
 } from '../game/types';
 import { getPlannedPosition, getReachableTiles } from '../game/engine';
@@ -416,10 +417,10 @@ export const TacticalBoard: React.FC<TacticalBoardProps> = ({
         </div>
       )}
 
-      {/* Targeting Hint Banner when Tech Radar Scan mode is active */}
+      {/* Targeting Hint Banner when Dog Handler 3x3 Sniff mode is active */}
       {canPlan && targetingMode === 'SCAN' && (
         <div className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 bg-[#0A1324]/95 border border-cyan-400/50 text-cyan-200 font-mono-tech text-xs tracking-wider">
-          TAP ANY GRID SECTOR TO TARGET 3×3 RADAR SCAN
+          TAP ANY GRID SECTOR TO TARGET 3×3 SNIFF SWEEP
         </div>
       )}
 
@@ -795,41 +796,89 @@ export const TacticalBoard: React.FC<TacticalBoardProps> = ({
           );
         })}
 
-        {/* Friendly Tripwires (invisible to enemy until stepped on) */}
+        {/* Friendly Concealed Booby-Traps (steel-jaw man-trap; invisible to enemy until stepped on) */}
         {tripwires
           .filter((tw) => tw.team === viewerTeam)
           .map((tw) => {
             const { cx, cy } = cellCenter(tw.pos);
             return (
-              <g key={tw.id} className="pointer-events-none">
-                <line
-                  x1={cx - 26}
-                  y1={cy + 24}
-                  x2={cx + 26}
-                  y2={cy - 24}
-                  stroke="#FB7185"
-                  strokeWidth="1.5"
-                  strokeDasharray="4 3"
-                  opacity="0.75"
-                />
+              <g
+                key={tw.id}
+                transform={`translate(${cx}, ${cy})`}
+                className="pointer-events-none"
+              >
+                {/* Concealed trigger zone halo */}
                 <circle
-                  cx={cx}
-                  cy={cy}
-                  r="10"
-                  fill="rgba(244, 63, 94, 0.16)"
+                  cx="0"
+                  cy="0"
+                  r="25"
+                  fill="rgba(244, 63, 94, 0.1)"
                   stroke="#FB7185"
-                  strokeWidth="1.6"
+                  strokeWidth="1.4"
+                  strokeDasharray="4 3"
+                  opacity="0.8"
                 />
+                {/* Steel-jaw man-trap icon */}
+                <g transform="translate(0, -1)">
+                  {/* Hinged spring bar & side coils */}
+                  <line
+                    x1="-20"
+                    y1="7"
+                    x2="20"
+                    y2="7"
+                    stroke="#FB7185"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="-18" cy="7" r="3" fill="#0F172A" stroke="#FB7185" strokeWidth="1.8" />
+                  <circle cx="18" cy="7" r="3" fill="#0F172A" stroke="#FB7185" strokeWidth="1.8" />
+                  {/* Open curved upper jaw */}
+                  <path
+                    d="M -16 7 C -14 -14, 14 -14, 16 7"
+                    fill="rgba(244, 63, 94, 0.18)"
+                    stroke="#FB7185"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                  />
+                  {/* Lower front jaw rim */}
+                  <path
+                    d="M -14 7 C -9 14, 9 14, 14 7"
+                    fill="none"
+                    stroke="#FDA4AF"
+                    strokeWidth="1.8"
+                    opacity="0.85"
+                  />
+                  {/* Sharp serrated steel jaw teeth */}
+                  <path
+                    d="M -11.5 -2 L -8.2 3.2 L -5.8 -6 L -2.2 1.2 L 0 -7.5 L 2.2 1.2 L 5.8 -6 L 8.2 3.2 L 11.5 -2"
+                    fill="none"
+                    stroke="#FDA4AF"
+                    strokeWidth="2"
+                    strokeLinejoin="miter"
+                    strokeLinecap="round"
+                  />
+                  {/* Central pressure pan */}
+                  <ellipse
+                    cx="0"
+                    cy="6.5"
+                    rx="6.5"
+                    ry="2.8"
+                    fill="#FB7185"
+                    stroke="#0F172A"
+                    strokeWidth="1"
+                  />
+                </g>
                 <text
-                  x={cx}
-                  y={cy + 3.5}
+                  x="0"
+                  y="24"
                   textAnchor="middle"
                   fill="#FDA4AF"
                   fontSize="8.5"
                   fontWeight="700"
+                  letterSpacing="0.08em"
                   className="font-mono-tech select-none"
                 >
-                  TW
+                  TRAP
                 </text>
               </g>
             );
@@ -1023,20 +1072,47 @@ export const TacticalBoard: React.FC<TacticalBoardProps> = ({
                 />
               )}
 
-              {/* Geometric Role Shape */}
+              {/* Operative Icon Shape */}
               {agent.role === 'GHOST' && (
                 <g filter="url(#soft-glow)" opacity={isGhostStealth ? 0.78 : 1}>
-                  <polygon
-                    points="0,-21 20,16 -20,16"
+                  {/* Classic Spy Fedora Crown */}
+                  <path
+                    d="M -11.5 -8.2 L -9.2 -18.2 C -8.6 -20.8 -5.8 -21.8 -3.2 -20.7 L 0 -19.3 L 3.2 -20.7 C 5.8 -21.8 8.6 -20.8 9.2 -18.2 L 11.5 -8.2"
                     fill={pal.fill}
                     stroke={pal.stroke}
-                    strokeWidth="2.8"
-                    strokeLinejoin="miter"
+                    strokeWidth="2.6"
+                    strokeLinejoin="round"
                   />
-                  <polyline
-                    points="-6,9 0,-3 6,9"
+                  {/* Crisp Hatband */}
+                  <path
+                    d="M -11 -9 Q 0 -6 11 -9"
+                    stroke="#F8FAFC"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                  {/* Wide Sweeping Fedora Brim */}
+                  <path
+                    d="M -21.5 -2.8 C -21.5 -7.2 -14 -8 -9.5 -7 Q 0 -4.5 9.5 -7 C 14 -8 21.5 -7.2 21.5 -2.8 C 21.5 2 11 4.5 0 4.5 C -11 4.5 -21.5 2 -21.5 -2.8 Z"
+                    fill={pal.fill}
+                    stroke={pal.stroke}
+                    strokeWidth="2.6"
+                    strokeLinejoin="round"
+                  />
+                  {/* Upturned Trenchcoat Collar & Shoulders */}
+                  <path
+                    d="M -11.5 3.8 C -17.5 5.8 -19.2 11.4 -14.2 15.6 L -12.8 19.6 C -12.4 20.8 -11.2 21.5 -9.8 21.5 H 9.8 C 11.2 21.5 12.4 20.8 12.8 19.6 L 14.2 15.6 C 19.2 11.4 17.5 5.8 11.5 3.8 L 7.6 5.4 C 5.8 10.6 3.2 12.6 0 12.6 C -3.2 12.6 -5.8 10.6 -7.6 5.4 Z"
+                    fill={pal.fill}
+                    stroke={pal.stroke}
+                    strokeWidth="2.6"
+                    strokeLinejoin="round"
+                  />
+                  {/* Bright Collar Crescent Highlight */}
+                  <path
+                    d="M -7.2 5.4 Q 0 13.8 7.2 5.4"
                     stroke={pal.bright}
-                    strokeWidth="1.8"
+                    strokeWidth="2"
+                    strokeLinecap="round"
                     fill="none"
                   />
                 </g>
@@ -1044,33 +1120,69 @@ export const TacticalBoard: React.FC<TacticalBoardProps> = ({
 
               {agent.role === 'TECH' && (
                 <g filter="url(#soft-glow)">
-                  <polygon
-                    points="0,-22 19,-11 19,11 0,22 -19,11 -19,-11"
+                  {/* Cyber Terminal / Laptop Screen */}
+                  <rect
+                    x="-17.5"
+                    y="-17.5"
+                    width="35"
+                    height="24.5"
+                    rx="3"
                     fill={pal.fill}
                     stroke={pal.stroke}
                     strokeWidth="2.8"
-                    strokeLinejoin="miter"
                   />
-                  <circle cx="0" cy="0" r="5" fill="none" stroke={pal.bright} strokeWidth="2" />
-                  <line x1="0" y1="-12" x2="0" y2="-5" stroke={pal.bright} strokeWidth="1.6" />
-                  <line x1="0" y1="5" x2="0" y2="12" stroke={pal.bright} strokeWidth="1.6" />
+                  {/* Command Prompt `>_` */}
+                  <polyline
+                    points="-11,-9.5 -5,-5 -11,-0.5"
+                    stroke={pal.bright}
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                  />
+                  <line
+                    x1="-1"
+                    y1="-0.5"
+                    x2="10"
+                    y2="-0.5"
+                    stroke="#F8FAFC"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                  />
+                  {/* Angled Keyboard Deck */}
+                  <path
+                    d="M -22 12.2 L -17 7 H 17 L 22 12.2 C 22.8 13.8 21.6 15.8 19.6 15.8 H -19.6 C -21.6 15.8 -22.8 13.8 -22 12.2 Z"
+                    fill={pal.fill}
+                    stroke={pal.stroke}
+                    strokeWidth="2.6"
+                    strokeLinejoin="round"
+                  />
                 </g>
               )}
 
               {agent.role === 'ENFORCER' && (
                 <g filter="url(#soft-glow)">
-                  <polygon
-                    points="0,-23 23,0 0,23 -23,0"
+                  {/* Alert K-9 Guard / Sniffer Dog Head Silhouette */}
+                  <path
+                    d="M -14.5 18 L -12.8 1.5 L -14 -15.5 L -4.2 -8.2 L 1 -17.5 L 5.6 -7.5 C 10 -6.5 13.8 -4.4 18.6 -2.4 C 20.8 -1.5 21.6 0.8 20.6 3 C 19.6 5.2 16.8 6.5 12.8 6.5 L 7.8 6.5 C 6.6 11 6 14.8 6.3 18 Z"
                     fill={pal.fill}
                     stroke={pal.stroke}
                     strokeWidth="2.8"
-                    strokeLinejoin="miter"
+                    strokeLinejoin="round"
                   />
-                  <polygon
-                    points="0,-12 12,0 0,12 -12,0"
-                    fill="none"
+                  {/* Sniffer Nose */}
+                  <circle cx="19.4" cy="-0.3" r="2.4" fill="#F8FAFC" />
+                  {/* Alert Eye */}
+                  <circle cx="6.2" cy="-2.4" r="2.4" fill={pal.bright} />
+                  {/* K-9 Tactical Collar */}
+                  <line
+                    x1="-13.2"
+                    y1="12.5"
+                    x2="5.8"
+                    y2="12.5"
                     stroke={pal.bright}
-                    strokeWidth="1.7"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
                   />
                 </g>
               )}
@@ -1098,12 +1210,12 @@ export const TacticalBoard: React.FC<TacticalBoardProps> = ({
                 y="34"
                 textAnchor="middle"
                 fill={pal.bright}
-                fontSize="9"
+                fontSize="8.8"
                 fontWeight="700"
-                letterSpacing="0.08em"
+                letterSpacing="0.07em"
                 className="font-mono-tech select-none"
               >
-                {agent.role === 'ENFORCER' ? 'ENF' : agent.role}
+                {roleShortName(agent.role)}
                 {isGhostStealth ? ' · HID' : ''}
                 {isGhostExposed ? ' · VIS' : ''}
               </text>
@@ -1169,7 +1281,7 @@ export const TacticalBoard: React.FC<TacticalBoardProps> = ({
                         fontWeight="700"
                         className="font-mono-tech"
                       >
-                        SIGNAL
+                        SCENT
                       </text>
                     </g>
                   );

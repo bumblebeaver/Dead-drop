@@ -154,7 +154,7 @@ export function computeAiOrders(state: GameState, aiTeam: Team = 'AMBER'): TeamO
         continue;
       }
 
-      // 2. TECH-specific tactics: Remote Hack adjacent briefcase OR strategic 3x3 Radar Scan
+      // 2. HACKER (TECH) tactics: Remote Hack adjacent unclaimed briefcase
       if (role === 'TECH') {
         const adjBriefcase = freeBriefcases.find(
           (b) => manhattan(simPos, b.pos) === 1
@@ -165,36 +165,37 @@ export function computeAiOrders(state: GameState, aiTeam: Team = 'AMBER'): TeamO
           friendlyStepOccupancy[step].push({ ...simPos });
           continue;
         }
+      }
 
-        // Periodically scan high-value flank/center sectors when player Ghost is hidden
+      // 3. DOG HANDLER (ENFORCER) tactics: Arm Booby-Trap on chokepoint OR run 3x3 Sniff sweep
+      if (role === 'ENFORCER') {
+        if (
+          !trapUsed &&
+          state.round >= 2 &&
+          step === 1 &&
+          (manhattan(simPos, { x: 3, y: 3 }) <= 2 ||
+            freeBriefcases.some((b) => samePos(b.pos, simPos)))
+        ) {
+          trapUsed = true;
+          orders[role][step] = { type: 'TRAP' };
+          friendlyStepOccupancy[step].push({ ...simPos });
+          continue;
+        }
+
+        // Periodically run a 3x3 Sniff sweep when opponent Spook is hidden
         if (!scanUsed && !enemyGhostVisible && step === 1 && state.round >= 1) {
-          const scanCenters: Pos[] = [
-            { x: 3, y: 3 }, // D4 center
+          const sniffCenters: Pos[] = [
+            { x: 3, y: 3 }, // D4 centre
             { x: 1, y: 2 }, // B3 west flank
             { x: 4, y: 5 }, // E6 south flank
             { x: 2, y: 4 }, // C5 mid
           ];
-          const chosenScan = scanCenters[(state.round + step) % scanCenters.length];
+          const chosenSniff = sniffCenters[(state.round + step) % sniffCenters.length];
           scanUsed = true;
-          orders[role][step] = { type: 'SCAN', target: chosenScan };
+          orders[role][step] = { type: 'SCAN', target: chosenSniff };
           friendlyStepOccupancy[step].push({ ...simPos });
           continue;
         }
-      }
-
-      // 3. ENFORCER-specific tactics: Place 1 Tripwire on a central chokepoint or briefcase tile
-      if (
-        role === 'ENFORCER' &&
-        !trapUsed &&
-        state.round >= 2 &&
-        step === 1 &&
-        (manhattan(simPos, { x: 3, y: 3 }) <= 2 ||
-          freeBriefcases.some((b) => samePos(b.pos, simPos)))
-      ) {
-        trapUsed = true;
-        orders[role][step] = { type: 'TRAP' };
-        friendlyStepOccupancy[step].push({ ...simPos });
-        continue;
       }
 
       // 4. Intercept enemy carrier if we beat them (or if Enforcer can guard Extraction lane)

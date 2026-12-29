@@ -2,6 +2,26 @@ export type Team = 'CYAN' | 'AMBER';
 
 export type AgentRole = 'GHOST' | 'TECH' | 'ENFORCER';
 
+export const ROLE_DISPLAY_NAME: Record<AgentRole, string> = {
+  GHOST: 'SPOOK',
+  TECH: 'HACKER',
+  ENFORCER: 'DOG HANDLER',
+};
+
+export const ROLE_SHORT_NAME: Record<AgentRole, string> = {
+  GHOST: 'SPOOK',
+  TECH: 'HACKER',
+  ENFORCER: 'HANDLER',
+};
+
+export function roleName(role: AgentRole): string {
+  return ROLE_DISPLAY_NAME[role];
+}
+
+export function roleShortName(role: AgentRole): string {
+  return ROLE_SHORT_NAME[role];
+}
+
 export interface Pos {
   x: number; // 0..6 (A..G)
   y: number; // 0..6 (1..7)
