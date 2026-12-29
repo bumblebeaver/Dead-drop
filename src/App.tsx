@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   HelpCircle,
+  Lightbulb,
   LogOut,
   MessageSquare,
   RotateCcw,
@@ -37,6 +38,7 @@ import {
   sanitizeStateForTeam,
 } from './game/engine';
 import { computeAiOrders } from './game/ai';
+import { TacticalHintReport, generateTacticalHint } from './game/hints';
 import { audio } from './game/audio';
 import {
   NetMessage,
@@ -53,6 +55,7 @@ import { BottomControlDock } from './components/BottomControlDock';
 import { CommsSidebar } from './components/CommsSidebar';
 import { RulesModal } from './components/RulesModal';
 import { TutorialCoachPanel } from './components/TutorialCoachPanel';
+import { HintModal } from './components/HintModal';
 import { BriefcaseGlyph } from './components/VectorIcons';
 
 type AppScreen = 'LOBBY' | 'MATCH';
@@ -116,6 +119,8 @@ export default function App() {
   // UI & Comms State
   const [muted, setMuted] = useState<boolean>(false);
   const [rulesOpen, setRulesOpen] = useState<boolean>(false);
+  const [hintOpen, setHintOpen] = useState<boolean>(false);
+  const [hintReport, setHintReport] = useState<TacticalHintReport | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 900 : true
   );
@@ -383,10 +388,11 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [screen, mode, gameState.round, gameState.phase, triggerAuthoritativeResolution]);
 
-  // Host-Synced Planning Countdown Clock (Host & Solo AI drive the clock; paused in Tutorial)
+  // Host-Synced Planning Countdown Clock (Host & Solo AI drive the clock; paused in Tutorial or while reading Solo Hint)
   useEffect(() => {
     if (screen !== 'MATCH') return;
     if (mode === 'GUEST' || mode === 'TUTORIAL') return;
+    if (mode === 'SOLO_AI' && (hintOpen || rulesOpen)) return;
     if (gameState.phase !== 'PLANNING') return;
 
     const interval = window.setInterval(() => {
@@ -413,7 +419,16 @@ export default function App() {
     }, 1000);
 
     return () => window.clearInterval(interval);
-  }, [screen, mode, gameState.phase, gameState.round, sendNet, triggerAuthoritativeResolution]);
+  }, [
+    screen,
+    mode,
+    hintOpen,
+    rulesOpen,
+    gameState.phase,
+    gameState.round,
+    sendNet,
+    triggerAuthoritativeResolution,
+  ]);
 
   // Incoming PeerJS Network Message Handler
   const handleNetMessage = useCallback(
@@ -755,11 +770,69 @@ export default function App() {
   const handleLeaveMatch = () => {
     clearReplayTimers();
     destroyPeer();
+    setHintOpen(false);
+    setHintReport(null);
     setScreen('LOBBY');
     setLobbyStatus('IDLE');
     setRoomCode('');
     setLobbyError(null);
     setUnreadCount(0);
+  };
+
+  const handleOpenHint = () => {
+    if (mode !== 'SOLO_AI') return;
+    audio.playClick();
+    setHintReport(generateTacticalHint(gameStateRef.current, 'CYAN'));
+    setHintOpen(true);
+  };
+
+  const handleApplyAgentHint = (role: AgentRole) => {
+    if (!hintReport || gameState.phase !== 'PLANNING' || lockedIn) return;
+    const rec = hintReport.recommendedOrders[role];
+    setOrders((prev) => {
+      const next = {
+        ...prev,
+        [role]: rec.map((a) => ({
+          ...a,
+          ...(a.to ? { to: { ...a.to } } : {}),
+          ...(a.via ? { via: { ...a.via } } : {}),
+          ...(a.target ? { target: { ...a.target } } : {}),
+        })) as TeamOrders[AgentRole],
+      };
+      ordersRef.current = next;
+      return next;
+    });
+    setStepCounts((prev) => ({
+      ...prev,
+      [role]: hintReport.recommendedStepCounts[role],
+    }));
+    setSelectedRole(role);
+    setTargetingMode('MOVE');
+    setHintOpen(false);
+    audio.playClick();
+  };
+
+  const handleApplyAllHints = () => {
+    if (!hintReport || gameState.phase !== 'PLANNING' || lockedIn) return;
+    const cloneRole = (role: AgentRole) =>
+      hintReport.recommendedOrders[role].map((a) => ({
+        ...a,
+        ...(a.to ? { to: { ...a.to } } : {}),
+        ...(a.via ? { via: { ...a.via } } : {}),
+        ...(a.target ? { target: { ...a.target } } : {}),
+      })) as TeamOrders[AgentRole];
+
+    const next: TeamOrders = {
+      GHOST: cloneRole('GHOST'),
+      TECH: cloneRole('TECH'),
+      ENFORCER: cloneRole('ENFORCER'),
+    };
+    setOrders(next);
+    ordersRef.current = next;
+    setStepCounts({ ...hintReport.recommendedStepCounts });
+    setTargetingMode('MOVE');
+    setHintOpen(false);
+    audio.playHack();
   };
 
   const handleRematch = () => {
@@ -1125,6 +1198,20 @@ export default function App() {
 
           {/* Functional Utility Controls (all >= 48x48 touch targets) */}
           <div className="flex items-center gap-1.5 shrink-0">
+            {mode === 'SOLO_AI' && gameState.phase !== 'GAME_OVER' && (
+              <button
+                type="button"
+                onClick={handleOpenHint}
+                disabled={gameState.phase !== 'PLANNING'}
+                className="min-w-[48px] min-h-[48px] px-3 rounded-md border border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 disabled:pointer-events-none text-amber-200 font-mono-tech text-xs font-bold flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                aria-label="Get tactical hint for current situation"
+                title="Solo vs AI tactical hint"
+              >
+                <Lightbulb className="w-4 h-4 text-amber-300" />
+                <span>HINT</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setRulesOpen(true)}
@@ -1266,6 +1353,16 @@ export default function App() {
         open={rulesOpen}
         onClose={() => setRulesOpen(false)}
         onStartTutorial={mode === 'HOST' || mode === 'GUEST' ? undefined : handleStartTutorial}
+      />
+
+      {/* Solo vs AI Tactical Hint Modal */}
+      <HintModal
+        open={hintOpen}
+        report={hintReport}
+        canApply={gameState.phase === 'PLANNING' && !lockedIn}
+        onClose={() => setHintOpen(false)}
+        onApplyAgentHint={handleApplyAgentHint}
+        onApplyAllHints={handleApplyAllHints}
       />
 
       {/* Victory / Game Over Modal */}

@@ -134,7 +134,7 @@ Eliminated agents are not out for the whole match. They remain offline for **2 f
 ## 7. Game Modes & Multiplayer
 
 - **Interactive Tutorial (`START TUTORIAL`):** A 6-lesson guided walkthrough on the live board with no timer pressure. Ideal for first-time players.
-- **Solo Practice vs AI (`SOLO VS AI`):** Play immediately as Cyan against **Sentinel AI**, a tactical computer opponent that respects Fog of War, hunts briefcases, fires Radar Scans, and deploys Tripwires.
+- **Solo Practice vs AI (`SOLO VS AI`):** Play immediately as Cyan against **Sentinel AI**, a tactical computer opponent that respects Fog of War, hunts briefcases, fires Radar Scans, and deploys Tripwires. Press the **`HINT`** button in the top bar during planning at any time to pause the timer, read tailored tactical advice for your current situation, and optionally plot the recommended paths onto the grid.
 - **2-Player Online (`CREATE OPERATION` / `JOIN OPERATION`):**
   - Powered by serverless **PeerJS WebRTC** — no account or game server required.
   - The player who clicks **`CREATE OPERATION`** chooses the turn timer (`15s`, `30s`, `60s`, or `120s`), plays as **Cyan**, and acts as the authoritative **Host** (managing the countdown clock, collision resolution, and Fog of War filtering so neither screen can go out of sync).
